@@ -21,3 +21,4 @@ dist/
 .claude/
 *.zip
 frontend/.vite/
+deploy/cube/.env.cube
