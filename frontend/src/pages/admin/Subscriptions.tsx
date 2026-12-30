@@ -81,7 +81,7 @@ function SubscriptionForm({ onClose }: { onClose: () => void }) {
   const select = 'h-10 w-full rounded-lg border border-input bg-input/30 px-3 text-sm'
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-xl">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Nova assinatura</DialogTitle>
           <DialogDescription>No cartão, o cliente autoriza o débito recorrente no link do Mercado Pago.</DialogDescription>
@@ -129,7 +129,7 @@ function SubscriptionDetail({ id, onClose }: { id: number; onClose: () => void }
   }
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{data ? `${data.service_name} · ${data.customer_name}` : 'Assinatura'}</DialogTitle>
           <DialogDescription>{data && `${METHOD_LABEL[data.method]} · ${formatMoney(data.amount)} a cada ${data.frequency} ${data.frequency_type === 'months' ? 'mês(es)' : 'dia(s)'}`}</DialogDescription>

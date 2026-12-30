@@ -1,0 +1,1 @@
+import{St as e,bt as t}from"./index-FbnqApw1.js";function n(n){t.error(n instanceof e?n.message:`Algo deu errado. Tente novamente.`)}export{n as t};

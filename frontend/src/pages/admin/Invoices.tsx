@@ -10,6 +10,7 @@ import { useAuth } from '@/auth/AuthProvider'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { CopyButton, Field, Money, PageHeader, Pagination, StatusBadge } from '@/components/common'
 import { DataTable } from '@/components/DataTable'
+import { FormDialog, MoreFields } from '@/components/FormDialog'
 import { LoadingRows } from '@/components/states'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -23,7 +24,15 @@ import { StatusFilter } from '@/pages/customer/CustomerPages'
 
 import { SearchBox } from './Customers'
 
-const money = z.string().regex(/^\d+(\.\d{1,2})?$/, 'Use formato 1500.00')
+// Aceita "1.500,00", "1500,00" e "1500.00"; envia sempre "1500.00".
+export function normalizeMoney(raw: string) {
+  const v = raw.trim().replace(/\s|R\$/g, '')
+  return v.includes(',') ? v.replace(/\./g, '').replace(',', '.') : v
+}
+const money = z.preprocess(
+  (v) => (typeof v === 'string' ? normalizeMoney(v) : v),
+  z.string().regex(/^\d+(\.\d{1,2})?$/, 'Digite o valor, por exemplo 150,00'),
+)
 const schema = z
   .object({
     customer: z.coerce.number({ error: 'Selecione o cliente' }).int().positive('Selecione o cliente'),
@@ -49,7 +58,7 @@ export default function Invoices() {
   const [page, setPage] = useState(1)
   const [status, setStatus] = useState('')
   const [search, setSearch] = useState('')
-  const [creating, setCreating] = useState(false)
+  const [creating, setCreating] = useState(() => new URLSearchParams(window.location.search).has('novo'))
   const [viewing, setViewing] = useState<number | null>(null)
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['admin-invoices', page, status, search],
@@ -93,7 +102,7 @@ function InvoiceForm({ onClose, onCreated }: { onClose: () => void; onCreated: (
   const { register, handleSubmit, formState, setValue, watch } = useForm<Form>({
     resolver: zodResolver(schema),
     defaultValues: {
-      amount: '', discount: '0.00', due_date: todayISO(7), max_installments: 1, allow_pix: true, allow_card: true, send_notification: true, service: '',
+      amount: '', discount: '0,00', due_date: todayISO(7), max_installments: 1, allow_pix: true, allow_card: true, send_notification: true, service: '',
     },
   })
   const mutation = useMutation({
@@ -109,68 +118,88 @@ function InvoiceForm({ onClose, onCreated }: { onClose: () => void; onCreated: (
     onError: toastError,
   })
   const e = formState.errors
-  const amount = Number(watch('amount') || 0)
-  const discount = Number(watch('discount') || 0)
-  const select = 'h-10 w-full rounded-lg border border-input bg-input/30 px-3 text-sm'
+  const select = 'h-10 w-full rounded-lg border border-input bg-input/30 px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold'
+  const total = Math.max(toNumber(watch('amount')) - toNumber(watch('discount')), 0)
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>Nova cobrança</DialogTitle>
-          <DialogDescription>O total é calculado pelo servidor e não pode ser alterado pelo pagador.</DialogDescription>
-        </DialogHeader>
-        <form className="max-h-[70vh] space-y-4 overflow-y-auto pr-1" onSubmit={handleSubmit((v) => mutation.mutate(v))} noValidate>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Buscar cliente" htmlFor="iv-cs">
-              <Input id="iv-cs" placeholder="Nome ou e-mail" value={customerSearch} onChange={(ev) => setCustomerSearch(ev.target.value)} />
-            </Field>
-            <Field label="Cliente" error={e.customer?.message} htmlFor="iv-cust">
-              <select id="iv-cust" className={select} {...register('customer')}>
-                <option value="">Selecione…</option>
-                {customers.data?.results.map((c) => <option key={c.id} value={c.id}>{c.name} · {c.email}</option>)}
-              </select>
-            </Field>
-            <Field label="Serviço (opcional)" htmlFor="iv-svc">
-              <select
-                id="iv-svc"
-                className={select}
-                {...register('service', {
-                  onChange: (ev) => {
-                    const s = services.data?.results.find((x) => String(x.id) === ev.target.value)
-                    if (s) {
-                      setValue('amount', s.price)
-                      setValue('max_installments', s.max_installments)
-                      if (!watch('description')) setValue('description', s.name)
-                    }
-                  },
-                })}
-              >
-                <option value="">Cobrança avulsa</option>
-                {services.data?.results.map((s) => <option key={s.id} value={s.id}>{s.name} · {formatMoney(s.price)}</option>)}
-              </select>
-            </Field>
-            <Field label="Vencimento" error={e.due_date?.message} htmlFor="iv-due"><Input id="iv-due" type="date" min={todayISO()} {...register('due_date')} /></Field>
-          </div>
-          <Field label="Descrição" error={e.description?.message} htmlFor="iv-desc"><Input id="iv-desc" {...register('description')} /></Field>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Valor (R$)" error={e.amount?.message} htmlFor="iv-amt"><Input id="iv-amt" inputMode="decimal" className="money" {...register('amount')} /></Field>
-            <Field label="Desconto (R$)" error={e.discount?.message} htmlFor="iv-disc"><Input id="iv-disc" inputMode="decimal" className="money" {...register('discount')} /></Field>
-            <Field label="Parcelas no cartão" error={e.max_installments?.message} htmlFor="iv-inst"><Input id="iv-inst" type="number" min={1} max={12} {...register('max_installments')} /></Field>
-          </div>
-          <p className="text-sm text-muted-foreground">Total previsto: <Money value={Math.max(amount - discount, 0)} className="text-foreground" /></p>
-          <div className="flex flex-wrap gap-6 text-sm">
-            <label className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-gold" {...register('allow_pix')} /> Aceitar PIX</label>
-            <label className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-gold" {...register('allow_card')} /> Aceitar cartão</label>
-            <label className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-gold" {...register('send_notification')} /> Enviar e-mail ao cliente</label>
-          </div>
-          {e.allow_card && <p className="text-xs text-destructive">{e.allow_card.message}</p>}
-          <Field label="Condições de pagamento" htmlFor="iv-cond"><Textarea id="iv-cond" rows={2} {...register('payment_conditions')} /></Field>
-          <Field label="Observações internas" htmlFor="iv-notes"><Textarea id="iv-notes" rows={2} {...register('notes')} /></Field>
+    <FormDialog
+      title="Nova cobrança"
+      description="Gera um link de pagamento por PIX ou cartão."
+      onClose={onClose}
+      onSubmit={handleSubmit((v) => mutation.mutate(v))}
+      footer={
+        <>
+          <p className="mr-auto text-sm text-muted-foreground">
+            Cliente paga <Money value={total} className="ml-1 text-base font-semibold text-foreground" />
+          </p>
+          <Button type="button" variant="ghost" onClick={onClose}>Cancelar</Button>
           <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? 'Gerando…' : 'Gerar cobrança'}</Button>
-        </form>
-      </DialogContent>
-    </Dialog>
+        </>
+      }
+    >
+      <Field label="Cliente" error={e.customer?.message} htmlFor="iv-cust">
+        <div className="space-y-2">
+          <Input aria-label="Buscar cliente" placeholder="Buscar por nome ou e-mail" value={customerSearch} onChange={(ev) => setCustomerSearch(ev.target.value)} />
+          <select id="iv-cust" className={select} {...register('customer')}>
+            <option value="">{customers.data?.results.length === 0 ? 'Nenhum cliente encontrado' : 'Escolha o cliente'}</option>
+            {customers.data?.results.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.email})</option>)}
+          </select>
+        </div>
+      </Field>
+      <Field label="Descrição" error={e.description?.message} hint="Aparece para o cliente na página de pagamento." htmlFor="iv-desc">
+        <Input id="iv-desc" placeholder="Ex.: Site institucional, parcela 1" {...register('description')} />
+      </Field>
+      <div className="grid gap-5 sm:grid-cols-[1fr_11rem]">
+        <Field label="Valor" error={e.amount?.message} htmlFor="iv-amt">
+          <div className="relative">
+            <span className="money pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-lg text-muted-foreground">R$</span>
+            <Input id="iv-amt" inputMode="decimal" placeholder="0,00" className="money h-14 pl-12 text-2xl font-semibold" {...register('amount')} />
+          </div>
+        </Field>
+        <Field label="Vencimento" error={e.due_date?.message} htmlFor="iv-due">
+          <Input id="iv-due" type="date" min={todayISO()} className="h-14" {...register('due_date')} />
+        </Field>
+      </div>
+      <MoreFields label="Mais opções: serviço, desconto, parcelas">
+        <Field label="Serviço" hint="Preenche valor e parcelas do serviço." htmlFor="iv-svc">
+          <select
+            id="iv-svc"
+            className={select}
+            {...register('service', {
+              onChange: (ev) => {
+                const sv = services.data?.results.find((x) => String(x.id) === ev.target.value)
+                if (sv) {
+                  setValue('amount', sv.price.replace('.', ','))
+                  setValue('max_installments', sv.max_installments)
+                  if (!watch('description')) setValue('description', sv.name)
+                }
+              },
+            })}
+          >
+            <option value="">Cobrança avulsa</option>
+            {services.data?.results.map((sv) => <option key={sv.id} value={sv.id}>{sv.name} ({formatMoney(sv.price)})</option>)}
+          </select>
+        </Field>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="Desconto" error={e.discount?.message} htmlFor="iv-disc"><Input id="iv-disc" inputMode="decimal" className="money" {...register('discount')} /></Field>
+          <Field label="Parcelas no cartão" error={e.max_installments?.message} htmlFor="iv-inst"><Input id="iv-inst" type="number" min={1} max={12} {...register('max_installments')} /></Field>
+        </div>
+        <fieldset className="space-y-2.5">
+          <legend className="mb-2.5 text-sm font-medium">Formas de pagamento</legend>
+          <label className="flex items-center gap-2.5 text-sm"><input type="checkbox" className="size-4 accent-gold" {...register('allow_pix')} /> PIX</label>
+          <label className="flex items-center gap-2.5 text-sm"><input type="checkbox" className="size-4 accent-gold" {...register('allow_card')} /> Cartão</label>
+          {e.allow_card && <p className="text-xs text-destructive">{e.allow_card.message}</p>}
+        </fieldset>
+        <label className="flex items-center gap-2.5 text-sm"><input type="checkbox" className="size-4 accent-gold" {...register('send_notification')} /> Enviar o link por e-mail ao cliente</label>
+        <Field label="Condições de pagamento" hint="O cliente vê este texto." htmlFor="iv-cond"><Textarea id="iv-cond" rows={2} {...register('payment_conditions')} /></Field>
+        <Field label="Observações internas" hint="Só a equipe vê." htmlFor="iv-notes"><Textarea id="iv-notes" rows={2} {...register('notes')} /></Field>
+      </MoreFields>
+    </FormDialog>
   )
+}
+
+function toNumber(v: unknown) {
+  const n = Number(normalizeMoney(String(v ?? '')))
+  return Number.isFinite(n) ? n : 0
 }
 
 export function InvoiceDetail({ id, onClose }: { id: number; onClose: () => void }) {
@@ -185,7 +214,7 @@ export function InvoiceDetail({ id, onClose }: { id: number; onClose: () => void
   const message = data ? `Olá! Segue o link para pagamento da cobrança ${data.number} (${formatMoney(data.total)}) da SKY TECH: ${data.public_url}` : ''
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="money">{data?.number ?? 'Cobrança'}</DialogTitle>
           <DialogDescription>{data?.description}</DialogDescription>

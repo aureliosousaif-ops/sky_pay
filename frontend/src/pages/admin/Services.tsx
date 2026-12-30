@@ -118,7 +118,7 @@ function ServiceForm({ service, onClose }: { service: Service | null; onClose: (
   const select = 'h-10 w-full rounded-lg border border-input bg-input/30 px-3 text-sm'
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader><DialogTitle>{service ? 'Editar serviço' : 'Novo serviço'}</DialogTitle></DialogHeader>
         <form className="max-h-[70vh] space-y-4 overflow-y-auto pr-1" onSubmit={handleSubmit((v) => mutation.mutate(v))} noValidate>
           <div className="grid gap-4 sm:grid-cols-2">

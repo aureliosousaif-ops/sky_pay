@@ -72,7 +72,7 @@ function PaymentDetail({ id, onClose }: { id: number; onClose: () => void }) {
   const refundable = data && ['approved', 'partially_refunded'].includes(data.status) && Number(data.refundable_amount) > 0
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Pagamento #{id}</DialogTitle>
           <DialogDescription>{data && `Cobrança ${data.invoice_number} · ${data.customer_name}`}</DialogDescription>

@@ -236,7 +236,7 @@ function SubscriptionDetailDialog({ id, onClose }: { id: number; onClose: () => 
   const { data, isLoading } = useQuery({ queryKey: ['me-subscription', id], queryFn: () => api<Subscription>(`/api/me/subscriptions/${id}/`) })
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{data?.service_name ?? 'Assinatura'}</DialogTitle>
           <DialogDescription>Histórico de renovações e tentativas de cobrança.</DialogDescription>
@@ -329,7 +329,7 @@ function SubscribeDialog() {
       <DialogTrigger asChild>
         <Button><Plus /> Nova assinatura</Button>
       </DialogTrigger>
-      <DialogContent className="max-w-xl">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Contratar plano</DialogTitle>
           <DialogDescription>Escolha o plano e a forma de pagamento recorrente.</DialogDescription>

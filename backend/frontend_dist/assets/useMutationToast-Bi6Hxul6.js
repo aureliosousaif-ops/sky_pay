@@ -1,1 +1,0 @@
-import{bt as e,vt as t}from"./index-DOLKlSKA.js";function n(n){t.error(n instanceof e?n.message:`Algo deu errado. Tente novamente.`)}export{n as t};

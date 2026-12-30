@@ -9,6 +9,7 @@ import { z } from 'zod'
 import { useAuth } from '@/auth/AuthProvider'
 import { Field, Money, PageHeader, Pagination, StatusBadge } from '@/components/common'
 import { DataTable } from '@/components/DataTable'
+import { FormDialog, MoreFields } from '@/components/FormDialog'
 import { LoadingRows } from '@/components/states'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -37,7 +38,7 @@ export default function Customers() {
   const { can } = useAuth()
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
-  const [editing, setEditing] = useState<Customer | 'new' | null>(null)
+  const [editing, setEditing] = useState<Customer | 'new' | null>(() => (new URLSearchParams(window.location.search).has('novo') ? 'new' : null))
   const [viewing, setViewing] = useState<number | null>(null)
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['admin-customers', page, search],
@@ -93,7 +94,9 @@ function CustomerForm({ customer, onClose }: { customer: Customer | null; onClos
   const queryClient = useQueryClient()
   const { register, handleSubmit, formState } = useForm<Form>({
     resolver: zodResolver(schema),
-    defaultValues: customer ?? { name: '', email: '', is_active: true },
+    defaultValues: customer
+      ? (Object.fromEntries(Object.entries(customer).map(([k, v]) => [k, v ?? ''])) as unknown as Form)
+      : { name: '', email: '', is_active: true },
   })
   const mutation = useMutation({
     mutationFn: (v: Form) => api(customer ? `/api/admin/customers/${customer.id}/` : '/api/admin/customers/', { method: customer ? 'PATCH' : 'POST', body: v }),
@@ -105,27 +108,50 @@ function CustomerForm({ customer, onClose }: { customer: Customer | null; onClos
     onError: toastError,
   })
   const e = formState.errors
+  const hasExtras = Boolean(customer && (customer.zip_code || customer.address || customer.city || customer.state || customer.notes))
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-2xl">
-        <DialogHeader><DialogTitle>{customer ? 'Editar cliente' : 'Novo cliente'}</DialogTitle></DialogHeader>
-        <form className="max-h-[70vh] space-y-4 overflow-y-auto pr-1" onSubmit={handleSubmit((v) => mutation.mutate(v))} noValidate>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Nome" error={e.name?.message} htmlFor="cu-name"><Input id="cu-name" {...register('name')} /></Field>
-            <Field label="E-mail" error={e.email?.message} htmlFor="cu-email"><Input id="cu-email" type="email" {...register('email')} /></Field>
-            <Field label="CPF/CNPJ" htmlFor="cu-doc"><Input id="cu-doc" {...register('document')} /></Field>
-            <Field label="Telefone/WhatsApp" htmlFor="cu-phone"><Input id="cu-phone" {...register('phone')} /></Field>
-            <Field label="CEP" htmlFor="cu-zip"><Input id="cu-zip" {...register('zip_code')} /></Field>
-            <Field label="Cidade" htmlFor="cu-city"><Input id="cu-city" {...register('city')} /></Field>
-            <Field label="Endereço" htmlFor="cu-addr"><Input id="cu-addr" {...register('address')} /></Field>
-            <Field label="UF" error={e.state?.message} htmlFor="cu-uf"><Input id="cu-uf" maxLength={2} {...register('state')} /></Field>
-          </div>
-          <Field label="Observações" htmlFor="cu-notes"><Textarea id="cu-notes" rows={3} {...register('notes')} /></Field>
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-gold" {...register('is_active')} /> Ativo</label>
-          <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? 'Salvando…' : 'Salvar'}</Button>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <FormDialog
+      size="sm"
+      title={customer ? 'Editar cliente' : 'Novo cliente'}
+      description={customer ? undefined : 'Só o necessário para cobrar. O resto pode ficar para depois.'}
+      onClose={onClose}
+      onSubmit={handleSubmit((v) => mutation.mutate(v))}
+      footer={
+        <>
+          <Button type="button" variant="ghost" onClick={onClose}>Cancelar</Button>
+          <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? 'Salvando…' : customer ? 'Salvar cliente' : 'Cadastrar cliente'}</Button>
+        </>
+      }
+    >
+      <Field label="Nome" error={e.name?.message} htmlFor="cu-name">
+        <Input id="cu-name" autoComplete="off" autoFocus placeholder="Nome ou empresa" {...register('name')} />
+      </Field>
+      <Field label="E-mail" error={e.email?.message} hint="Para onde vão o link de pagamento e o recibo." htmlFor="cu-email">
+        <Input id="cu-email" type="email" autoComplete="off" placeholder="cliente@email.com" {...register('email')} />
+      </Field>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field label="WhatsApp" hint="Opcional" htmlFor="cu-phone">
+          <Input id="cu-phone" type="tel" inputMode="tel" placeholder="(11) 99999-9999" {...register('phone')} />
+        </Field>
+        <Field label="CPF ou CNPJ" hint="Opcional" htmlFor="cu-doc">
+          <Input id="cu-doc" inputMode="numeric" {...register('document')} />
+        </Field>
+      </div>
+      <MoreFields label="Endereço e observações" defaultOpen={hasExtras}>
+        <div className="grid gap-5 sm:grid-cols-[1fr_5rem]">
+          <Field label="Cidade" htmlFor="cu-city"><Input id="cu-city" {...register('city')} /></Field>
+          <Field label="UF" error={e.state?.message} htmlFor="cu-uf"><Input id="cu-uf" maxLength={2} className="uppercase" {...register('state')} /></Field>
+        </div>
+        <div className="grid gap-5 sm:grid-cols-[1fr_8rem]">
+          <Field label="Endereço" htmlFor="cu-addr"><Input id="cu-addr" {...register('address')} /></Field>
+          <Field label="CEP" htmlFor="cu-zip"><Input id="cu-zip" inputMode="numeric" {...register('zip_code')} /></Field>
+        </div>
+        <Field label="Observações" hint="Só a equipe vê." htmlFor="cu-notes"><Textarea id="cu-notes" rows={2} {...register('notes')} /></Field>
+      </MoreFields>
+      {customer && (
+        <label className="flex items-center gap-2.5 text-sm"><input type="checkbox" className="size-4 accent-gold" {...register('is_active')} /> Cliente ativo</label>
+      )}
+    </FormDialog>
   )
 }
 
@@ -136,7 +162,7 @@ function CustomerSummary({ id, onClose }: { id: number; onClose: () => void }) {
   })
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-3xl">
+      <DialogContent className="sm:max-w-3xl">
         <DialogHeader><DialogTitle>{data?.customer.name ?? 'Cliente'}</DialogTitle></DialogHeader>
         {!data ? <LoadingRows rows={3} /> : (
           <div className="max-h-[70vh] space-y-6 overflow-y-auto text-sm">

@@ -58,20 +58,20 @@ const CUSTOMER_NAV: NavItem[] = [
 ]
 
 const ADMIN_NAV: NavItem[] = [
-  { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, perm: 'dashboard.view', end: true },
-  { to: '/admin/clientes', label: 'Clientes', icon: UsersIcon, perm: 'customers.view' },
-  { to: '/admin/servicos', label: 'Serviços', icon: Building2, perm: 'invoices.view' },
-  { to: '/admin/cobrancas', label: 'Cobranças', icon: FileText, perm: 'invoices.view' },
-  { to: '/admin/pagamentos', label: 'Pagamentos', icon: CreditCard, perm: 'payments.view' },
-  { to: '/admin/assinaturas', label: 'Assinaturas', icon: Repeat, perm: 'invoices.view' },
-  { to: '/admin/faturas', label: 'Faturas', icon: Wallet, perm: 'invoices.view' },
-  { to: '/admin/estornos', label: 'Estornos', icon: Undo2, perm: 'payments.view' },
-  { to: '/admin/relatorios', label: 'Relatórios', icon: BarChart3, perm: 'reports.view' },
-  { to: '/admin/atendimento', label: 'Atendimento', icon: LifeBuoy, perm: 'support.manage' },
-  { to: '/admin/mercado-pago', label: 'Mercado Pago', icon: PlugZap, perm: 'integration.manage' },
-  { to: '/admin/configuracoes', label: 'Configurações', icon: SettingsIcon, perm: 'settings.manage' },
-  { to: '/admin/usuarios', label: 'Usuários e permissões', icon: ShieldCheck, perm: 'users.manage' },
-  { to: '/admin/auditoria', label: 'Auditoria', icon: ScrollText, perm: 'audit.view' },
+  { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, perm: 'dashboard.view', end: true, group: 'Operação' },
+  { to: '/admin/clientes', label: 'Clientes', icon: UsersIcon, perm: 'customers.view', group: 'Operação' },
+  { to: '/admin/servicos', label: 'Serviços', icon: Building2, perm: 'invoices.view', group: 'Operação' },
+  { to: '/admin/cobrancas', label: 'Cobranças', icon: FileText, perm: 'invoices.view', group: 'Operação' },
+  { to: '/admin/pagamentos', label: 'Pagamentos', icon: CreditCard, perm: 'payments.view', group: 'Financeiro' },
+  { to: '/admin/assinaturas', label: 'Assinaturas', icon: Repeat, perm: 'invoices.view', group: 'Financeiro' },
+  { to: '/admin/faturas', label: 'Faturas', icon: Wallet, perm: 'invoices.view', group: 'Financeiro' },
+  { to: '/admin/estornos', label: 'Estornos', icon: Undo2, perm: 'payments.view', group: 'Financeiro' },
+  { to: '/admin/relatorios', label: 'Relatórios', icon: BarChart3, perm: 'reports.view', group: 'Financeiro' },
+  { to: '/admin/atendimento', label: 'Atendimento', icon: LifeBuoy, perm: 'support.manage', group: 'Sistema' },
+  { to: '/admin/mercado-pago', label: 'Mercado Pago', icon: PlugZap, perm: 'integration.manage', group: 'Sistema' },
+  { to: '/admin/configuracoes', label: 'Configurações', icon: SettingsIcon, perm: 'settings.manage', group: 'Sistema' },
+  { to: '/admin/usuarios', label: 'Usuários e permissões', icon: ShieldCheck, perm: 'users.manage', group: 'Sistema' },
+  { to: '/admin/auditoria', label: 'Auditoria', icon: ScrollText, perm: 'audit.view', group: 'Sistema' },
 ]
 
 const guard = (perm: string, Page: React.ComponentType) => (
