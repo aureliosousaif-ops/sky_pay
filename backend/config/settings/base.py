@@ -12,15 +12,17 @@ load_dotenv(BASE_DIR / ".env")
 
 
 def env(name, default=None):
-    return os.environ.get(name, default)
+    # Variável vazia conta como ausente: painéis de hospedagem criam chaves sem valor.
+    value = os.environ.get(name)
+    return default if value is None or value.strip() == "" else value
 
 
 def env_bool(name, default=False):
-    return str(os.environ.get(name, default)).lower() in ("1", "true", "yes", "on")
+    return str(env(name, default)).lower() in ("1", "true", "yes", "on")
 
 
 def env_list(name, default=""):
-    return [v.strip() for v in os.environ.get(name, default).split(",") if v.strip()]
+    return [v.strip() for v in str(env(name, default)).split(",") if v.strip()]
 
 
 SECRET_KEY = env("DJANGO_SECRET_KEY", "")

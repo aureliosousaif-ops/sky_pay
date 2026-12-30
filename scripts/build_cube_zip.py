@@ -16,7 +16,7 @@ OUT = ROOT / "dist" / "sky-tech-pay-cube.zip"
 LIMIT = 10 * 1024 * 1024  # limite de .zip nos planos pagos da Cube
 
 SKIP_DIRS = {".venv", "venv", "__pycache__", ".ruff_cache", "staticfiles", "media", "tests", "frontend_dist"}
-SKIP_FILES = {"db.sqlite3", ".env", ".dev-credentials.txt", "requirements-dev.txt"}
+SKIP_FILES = {"cube.json", "db.sqlite3", ".env", ".dev-credentials.txt", "requirements-dev.txt"}
 
 
 def build_frontend():
