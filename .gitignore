@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+backend/.venv/
+backend/.ruff_cache/
+backend/db.sqlite3
+backend/media/
+backend/staticfiles/
+backend/.dev-credentials.txt
+# Node
+frontend/node_modules/
+frontend/dist/
+# Segredos
+.env
+*.env
+!.env.example
+backend/.env
+frontend/.env
+frontend/.env.local
+dist/
+.claude/
+*.zip
+frontend/.vite/

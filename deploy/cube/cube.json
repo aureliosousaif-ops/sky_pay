@@ -1,0 +1,10 @@
+{
+  "name": "sky-tech-pay",
+  "type": "site",
+  "language": "python",
+  "version": "3.12",
+  "memoryMb": 512,
+  "subdomain": "skytechpay",
+  "installCommand": "pip install --no-cache-dir -r requirements-cube.txt",
+  "command": "sh -c 'export DJANGO_SETTINGS_MODULE=config.settings.cube && python manage.py migrate --noinput && python manage.py collectstatic --noinput -v0 && (python manage.py run_billing_jobs --loop &) && exec gunicorn config.wsgi:application -b 0.0.0.0:$PORT -w 2 --threads 2 --timeout 60 --access-logfile -'"
+}

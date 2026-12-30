@@ -1,0 +1,6 @@
+# Cube Hosting: projeto único (API + site), MySQL externo via PyMySQL (sem compilação).
+-r requirements.txt
+gunicorn==27.0.1
+whitenoise==6.12.0
+PyMySQL==1.2.4
+certifi>=2024.2.2

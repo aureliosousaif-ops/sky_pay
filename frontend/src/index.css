@@ -1,0 +1,196 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/dm-sans";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/jetbrains-mono";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: 'Space Grotesk Variable', 'DM Sans Variable', sans-serif;
+    --font-sans: 'DM Sans Variable', system-ui, sans-serif;
+    --color-gold: var(--gold);
+    --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+    --color-success: var(--success);
+    --color-warning: var(--warning);
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+    /* SKY TECH — identidade do site oficial: preto cinematográfico, tinta clara, detalhe dourado */
+    color-scheme: dark;
+    --background: #07090b;
+    --foreground: #f1f3f5;
+    --card: #0b0e11;
+    --card-foreground: #f1f3f5;
+    --popover: #0d1115;
+    --popover-foreground: #f1f3f5;
+    --primary: #f1f3f5;
+    --primary-foreground: #07090b;
+    --secondary: rgba(241, 243, 245, 0.06);
+    --secondary-foreground: #f1f3f5;
+    --muted: #12171c;
+    --muted-foreground: #aab1b7;
+    --accent: rgba(241, 243, 245, 0.08);
+    --accent-foreground: #f8fafb;
+    --destructive: #f2716b;
+    --success: #5fd39a;
+    --warning: #ffd54f;
+    --gold: #e6c77b;
+    --border: rgba(241, 243, 245, 0.1);
+    --input: rgba(241, 243, 245, 0.18);
+    --ring: rgba(230, 199, 123, 0.7);
+    --chart-1: #f1f3f5;
+    --chart-2: #e6c77b;
+    --chart-3: #8b949c;
+    --chart-4: #f2716b;
+    --chart-5: #5c656d;
+    --radius: 0.85rem;
+    --sidebar: #050607;
+    --sidebar-foreground: #c5cbd0;
+    --sidebar-primary: #f1f3f5;
+    --sidebar-primary-foreground: #07090b;
+    --sidebar-accent: rgba(241, 243, 245, 0.07);
+    --sidebar-accent-foreground: #f8fafb;
+    --sidebar-border: rgba(241, 243, 245, 0.08);
+    --sidebar-ring: rgba(230, 199, 123, 0.7);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    background-image:
+      radial-gradient(circle at 72% 8%, rgba(154, 174, 188, 0.05), transparent 30%),
+      linear-gradient(#050607, #07090b 56%, #030405);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+    }
+  html {
+    @apply font-sans;
+    }
+}
+@layer base {
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.045em;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 45%, transparent);
+  }
+}
+
+@layer utilities {
+  /* Valores monetários: monoespaçada com algarismos tabulares, o traço marcante da marca. */
+  /* Valores: a mesma Space Grotesk dos títulos do site oficial, com algarismos tabulares
+     para alinhar colunas. Identificadores técnicos usam font-mono. */
+  .money {
+    font-family: var(--font-heading);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+    letter-spacing: -0.02em;
+  }
+  .surface-grid {
+    background-image:
+      linear-gradient(to right, rgba(241, 243, 245, 0.025) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(241, 243, 245, 0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  /* Card do site oficial: gradiente grafite + linha fina */
+  .sky-card {
+    background-image: linear-gradient(145deg, #0b0e11, #050607);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+  }
+  /* Etiqueta "TECNOLOGIA • IA • AUTOMAÇÃO" */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid rgba(242, 242, 245, 0.37);
+    border-radius: 3px;
+    background: rgba(7, 9, 11, 0.42);
+    padding: 0.35rem 0.7rem;
+    font-size: 11px;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: #f2f2f5;
+  }
+  .text-gradient {
+    background: linear-gradient(100deg, #f1f3f5, #a9a9a8 48%, #c9c9d2);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .ghost-word {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(241, 243, 245, 0.06);
+    user-select: none;
+    pointer-events: none;
+  }
+  /* Único momento de entrada: o hero sobe, a consulta chega logo depois. */
+  .fade-in {
+    animation: fade-in 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .fade-in-late {
+    animation-delay: 0.14s;
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

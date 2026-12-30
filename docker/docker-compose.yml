@@ -1,0 +1,61 @@
+# Stack completa (produção-like). Uso: docker compose -f docker/docker-compose.yml --env-file backend/.env up -d --build
+# TLS/HTTPS deve ser terminado no proxy reverso/balanceador à frente do serviço "frontend".
+name: skytechpay
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-skytechpay}
+      MYSQL_USER: ${DB_USER:-skytechpay}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?defina MYSQL_ROOT_PASSWORD}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes: [mysql_data:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    volumes: [redis_data:/data]
+
+  backend:
+    build: { context: .., dockerfile: docker/backend.Dockerfile }
+    env_file: ../backend/.env
+    environment:
+      DB_ENGINE: mysql
+      DB_HOST: mysql
+      CELERY_ENABLED: "true"
+      CELERY_BROKER_URL: redis://redis:6379/0
+    depends_on:
+      mysql: { condition: service_healthy }
+      redis: { condition: service_started }
+    volumes: [media:/app/media]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/api/health/')"]
+      interval: 30s
+
+  worker:
+    build: { context: .., dockerfile: docker/backend.Dockerfile }
+    env_file: ../backend/.env
+    environment: { DB_ENGINE: mysql, DB_HOST: mysql, CELERY_ENABLED: "true", CELERY_BROKER_URL: redis://redis:6379/0 }
+    command: celery -A config worker -l info
+    depends_on: [backend]
+
+  beat:
+    build: { context: .., dockerfile: docker/backend.Dockerfile }
+    env_file: ../backend/.env
+    environment: { DB_ENGINE: mysql, DB_HOST: mysql, CELERY_ENABLED: "true", CELERY_BROKER_URL: redis://redis:6379/0 }
+    command: celery -A config beat -l info
+    depends_on: [backend]
+
+  frontend:
+    build: { context: .., dockerfile: docker/frontend.Dockerfile }
+    ports: ["8080:80"]
+    depends_on: [backend]
+
+volumes:
+  mysql_data:
+  redis_data:
+  media:
